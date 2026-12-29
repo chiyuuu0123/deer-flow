@@ -30,6 +30,14 @@ def test_keywords_rank_coverage_then_name_hits_with_stable_ties():
     assert catalog.search("keywords:jupyter jupyter notebook") == expected
 
 
+def test_keywords_count_a_term_in_both_fields_only_once():
+    repeated = make_tool("notebook", "Open a notebook")
+    both_terms = make_tool("editor", "Edit a Jupyter notebook")
+    catalog = DeferredToolCatalog((repeated, both_terms))
+
+    assert catalog.search("keywords:notebook jupyter") == [both_terms, repeated]
+
+
 @pytest.mark.parametrize("query", ["keywords:", "keywords:   ", "keywords:unmatched"])
 def test_keywords_empty_and_unmatched_return_empty(query):
     assert DeferredToolCatalog((make_tool("jupyter_notebook"),)).search(query) == []
